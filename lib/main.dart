@@ -1,6 +1,6 @@
-import 'package:demo_task/model/product_model.dart';
-import 'package:demo_task/service/api_service.dart';
+import 'package:demo_task/controller/product_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,87 +11,86 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       home: ProductScreen(),
     );
   }
 }
 
-class ProductScreen extends StatefulWidget {
-  const ProductScreen({super.key});
+class ProductScreen extends StatelessWidget {
 
-  @override
-  State<ProductScreen> createState() => _ProductScreenState();
-}
+  ProductScreen({super.key});
 
-class _ProductScreenState extends State<ProductScreen> {
-  List<ProductModel> products = [];
-
-  bool isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    isLoading = true;
-    getProducts();
-  }
-
-  Future<void> getProducts() async {
-    try {
-      final data = await ApiService.fetchProduct();
-      setState(() {
-        products = data;
-        isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
-    }
-  }
+  final ProductController controller =
+      Get.put(ProductController());
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Fake Store'),
-      ),
-      body: isLoading
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
-          : products.isEmpty
-              ? const Center(
-                  child: Text('No Products Found'),
-                )
-              : ListView.builder(
-                  itemCount: products.length,
-                  itemBuilder: (context, index) {
-                    final product = products[index];
 
-                    return Card(
-                      margin: const EdgeInsets.all(10),
-                      child: ListTile(
-                        leading: Image.network(
-                          product.image,
-                          width: 50,
-                          height: 50,
-                        ),
-                        title: Text(
-                          product.title,
-                        ),
-                        subtitle: Text(
-                          '\$${product.price}',
-                          style: const TextStyle(
-                            color: Colors.green,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
+    return Scaffold(
+
+      appBar: AppBar(
+        title: const Text("Fake Store GetBuilder"),
+      ),
+
+      body: GetBuilder<ProductController>(
+
+        builder: (controller) {
+
+          if (controller.isLoading) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (controller.products.isEmpty) {
+            return const Center(
+              child: Text("No Products Found"),
+            );
+          }
+
+          return ListView.builder(
+
+            itemCount: controller.products.length,
+
+            itemBuilder: (context, index) {
+
+              final product =
+                  controller.products[index];
+
+              return Card(
+
+                margin: const EdgeInsets.all(10),
+
+                child: ListTile(
+
+                  leading: Image.network(
+                    product.image,
+                    width: 50,
+                    height: 50,
+                    fit: BoxFit.contain,
+                  ),
+
+                  title: Text(
+                    product.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+
+                  subtitle: Text(
+                    '\$${product.price}',
+                    style: const TextStyle(
+                      color: Colors.green,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
